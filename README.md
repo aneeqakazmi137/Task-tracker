@@ -13,14 +13,14 @@ A compact desktop task widget built with Electron. It stays on top of your scree
 
 - Windows 10 or later
 - Node.js 18 or later
-- Git
 
 ## Install from GitHub
 
+Git is required only when installing with the cloning method below.
+
 ```powershell
 git clone https://github.com/aneeqakazmi137/Task-tracker.git
-cd Task-tracker
-todo-widget
+cd Task-tracker\todo-widget
 npm install
 npm start
 ```

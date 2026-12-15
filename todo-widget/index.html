@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tasks</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0e0e10;
+    --surface: #18181c;
+    --surface2: #222228;
+    --border: rgba(255,255,255,0.07);
+    --border2: rgba(255,255,255,0.13);
+    --text: #f0f0f0;
+    --muted: #777;
+    --hint: #444;
+    --accent: #c8f55a;
+    --accent-dim: rgba(200,245,90,0.12);
+    --danger: #ff5c5c;
+    --danger-dim: rgba(255,92,92,0.1);
+    --urgent: #ffaa3b;
+    --urgent-dim: rgba(255,170,59,0.1);
+  }
+
+  html, body {
+    width: 380px;
+    height: 580px;
+    overflow: hidden;
+    background: transparent;
+    font-family: 'DM Mono', monospace;
+  }
+
+  .box {
+    width: 380px;
+    height: 580px;
+    background: var(--bg);
+    border: 1px solid var(--border2);
+    border-radius: 16px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    box-shadow: 0 8px 40px rgba(0,0,0,0.6);
+  }
+
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--border);
+    -webkit-app-region: drag;
+    flex-shrink: 0;
+  }
+
+  .header * { -webkit-app-region: no-drag; }
+
+  .header-left { display: flex; align-items: center; gap: 9px; }
+
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); flex-shrink: 0; }
+
+  .title { font-size: 12px; color: var(--muted); letter-spacing: 1.5px; text-transform: uppercase; font-family: 'DM Mono', monospace; }
+
+  .badges { display: flex; gap: 6px; }
+
+  .badge {
+    font-size: 11px;
+    padding: 3px 9px;
+    border-radius: 20px;
+    border: 1px solid var(--border2);
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+  }
+
+  .badge.done { background: var(--accent-dim); color: var(--accent); border-color: rgba(200,245,90,0.2); }
+
+  .close-btn {
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    color: var(--hint);
+    padding: 4px;
+    border-radius: 5px;
+    display: flex;
+    align-items: center;
+    transition: color 0.15s;
+  }
+
+  .close-btn:hover { color: var(--danger); }
+  .close-btn svg { width: 12px; height: 12px; }
+
+  .date-row {
+    padding: 12px 16px 0;
+    flex-shrink: 0;
+  }
+
+  .date-label {
+    font-size: 22px;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    color: var(--text);
+    letter-spacing: -0.5px;
+  }
+
+  .date-sub {
+    font-size: 11px;
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+    margin-top: 2px;
+  }
+
+  .input-row {
+    display: flex;
+    gap: 6px;
+    padding: 12px 14px;
+    flex-shrink: 0;
+  }
+
+  input[type="text"] {
+    flex: 1;
+    background: var(--surface);
+    border: 1px solid var(--border2);
+    border-radius: 9px;
+    padding: 0 12px;
+    height: 36px;
+    font-size: 12px;
+    font-family: 'DM Mono', monospace;
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.15s;
+  }
+
+  input[type="text"]:focus { border-color: var(--accent); }
+  input[type="text"]::placeholder { color: var(--hint); }
+
+  select {
+    background: var(--surface);
+    border: 1px solid var(--border2);
+    border-radius: 9px;
+    padding: 0 6px;
+    height: 36px;
+    font-size: 11px;
+    font-family: 'DM Mono', monospace;
+    color: var(--muted);
+    outline: none;
+    cursor: pointer;
+    width: 70px;
+  }
+
+  .add-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 9px;
+    background: var(--accent);
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: opacity 0.15s;
+  }
+
+  .add-btn:hover { opacity: 0.85; }
+  .add-btn svg { width: 15px; height: 15px; }
+
+  .filters {
+    display: flex;
+    gap: 5px;
+    padding: 0 14px 10px;
+    flex-shrink: 0;
+  }
+
+  .f-btn {
+    font-size: 11px;
+    font-family: 'DM Mono', monospace;
+    padding: 4px 13px;
+    border-radius: 20px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .f-btn.active { background: var(--surface2); color: var(--text); border-color: var(--border2); }
+
+  .section-label {
+    font-size: 10px;
+    font-family: 'DM Mono', monospace;
+    color: var(--hint);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 0 14px 6px;
+    flex-shrink: 0;
+  }
+
+  .task-list {
+    flex: 1;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 0 10px 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--surface2) transparent;
+  }
+
+  .task {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    transition: border-color 0.15s, opacity 0.2s;
+    animation: fadeIn 0.15s ease;
+  }
+
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+
+  .task:hover { border-color: var(--border2); }
+  .task.done-task { opacity: 0.38; }
+
+  .chk {
+    width: 18px;
+    height: 18px;
+    border-radius: 5px;
+    border: 1.5px solid var(--border2);
+    background: transparent;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: all 0.15s;
+  }
+
+  .chk.checked { background: var(--accent); border-color: var(--accent); }
+  .chk svg { width: 10px; height: 10px; display: none; }
+  .chk.checked svg { display: block; }
+
+  .task-text {
+    flex: 1;
+    font-size: 13px;
+    color: var(--text);
+    line-height: 1.4;
+    word-break: break-word;
+    font-family: 'DM Mono', monospace;
+  }
+
+  .done-task .task-text { text-decoration: line-through; color: var(--hint); }
+
+  .pri {
+    font-size: 10px;
+    padding: 2px 7px;
+    border-radius: 20px;
+    flex-shrink: 0;
+    font-family: 'DM Mono', monospace;
+  }
+
+  .pri.urgent { background: var(--urgent-dim); color: var(--urgent); }
+  .pri.low { background: var(--surface2); color: var(--hint); }
+
+  .del {
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    color: var(--hint);
+    padding: 3px;
+    border-radius: 5px;
+    display: flex;
+    align-items: center;
+    transition: color 0.15s;
+    flex-shrink: 0;
+  }
+
+  .del:hover { color: var(--danger); }
+  .del svg { width: 13px; height: 13px; }
+
+  .empty {
+    text-align: center;
+    padding: 3rem 0;
+    color: var(--hint);
+    font-size: 12px;
+    font-family: 'DM Mono', monospace;
+  }
+
+  .footer {
+    padding: 8px 14px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: flex-end;
+    flex-shrink: 0;
+  }
+
+  .clear-btn {
+    font-size: 11px;
+    font-family: 'DM Mono', monospace;
+    background: transparent;
+    border: none;
+    color: var(--hint);
+    cursor: pointer;
+    padding: 3px 7px;
+    border-radius: 6px;
+    transition: color 0.15s;
+  }
+
+  .clear-btn:hover { color: var(--danger); }
+</style>
+</head>
+<body>
+<div class="box">
+
+  <div class="header">
+    <div class="header-left">
+      <div class="dot"></div>
+      <span class="title">tasks</span>
+    </div>
+    <div class="badges">
+      <span class="badge done" id="stat-done">0 done</span>
+      <span class="badge" id="stat-left">0 left</span>
+    </div>
+    <button class="close-btn" onclick="window.close()">
+      <svg viewBox="0 0 12 12" fill="none">
+        <path d="M2 2l8 8M10 2l-8 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+      </svg>
+    </button>
+  </div>
+
+  <div class="date-row">
+    <div class="date-label" id="greeting">Today</div>
+    <div class="date-sub" id="datestr"></div>
+  </div>
+
+  <div class="input-row">
+    <input type="text" id="inp" placeholder="what needs to be done?" />
+    <select id="pri">
+      <option value="normal">normal</option>
+      <option value="high">urgent</option>
+      <option value="low">low</option>
+    </select>
+    <button class="add-btn" onclick="addTask()">
+      <svg viewBox="0 0 15 15" fill="none">
+        <path d="M7.5 2v11M2 7.5h11" stroke="#0e0e10" stroke-width="2.2" stroke-linecap="round"/>
+      </svg>
+    </button>
+  </div>
+
+  <div class="filters">
+    <button class="f-btn active" id="f-all" onclick="setFilter('all')">all</button>
+    <button class="f-btn" id="f-pending" onclick="setFilter('pending')">pending</button>
+    <button class="f-btn" id="f-done" onclick="setFilter('done')">done</button>
+  </div>
+
+  <div class="task-list" id="list"></div>
+
+  <div class="footer">
+    <button class="clear-btn" onclick="clearDone()">clear completed</button>
+  </div>
+
+</div>
+
+<script>
+let tasks = [];
+let filter = 'all';
+
+function load() {
+  try {
+    const s = localStorage.getItem('aneeqa-tasks');
+    if (s) tasks = JSON.parse(s);
+  } catch(e) { tasks = []; }
+  render();
+}
+
+function save() {
+  localStorage.setItem('aneeqa-tasks', JSON.stringify(tasks));
+}
+
+function addTask() {
+  const val = document.getElementById('inp').value.trim();
+  if (!val) return;
+  const pri = document.getElementById('pri').value;
+  tasks.unshift({ id: Date.now(), text: val, done: false, pri });
+  document.getElementById('inp').value = '';
+  save(); render();
+}
+
+document.getElementById('inp').addEventListener('keydown', e => { if (e.key === 'Enter') addTask(); });
+
+function toggle(id) {
+  const t = tasks.find(t => t.id === id);
+  if (t) { t.done = !t.done; save(); render(); }
+}
+
+function del(id) {
+  tasks = tasks.filter(t => t.id !== id);
+  save(); render();
+}
+
+function clearDone() {
+  tasks = tasks.filter(t => !t.done);
+  save(); render();
+}
+
+function setFilter(f) {
+  filter = f;
+  ['all','pending','done'].forEach(x => {
+    document.getElementById('f-'+x).classList.toggle('active', x === f);
+  });
+  render();
+}
+
+function render() {
+  const done = tasks.filter(t => t.done).length;
+  const left = tasks.length - done;
+  document.getElementById('stat-done').textContent = done + ' done';
+  document.getElementById('stat-left').textContent = left + ' left';
+
+  let visible = tasks.filter(t => {
+    if (filter === 'pending') return !t.done;
+    if (filter === 'done') return t.done;
+    return true;
+  });
+
+  visible.sort((a, b) => {
+    if (!a.done && b.done) return -1;
+    if (a.done && !b.done) return 1;
+    const po = { high: 0, normal: 1, low: 2 };
+    return (po[a.pri] || 1) - (po[b.pri] || 1);
+  });
+
+  const list = document.getElementById('list');
+  if (!visible.length) {
+    list.innerHTML = '<div class="empty">no tasks here.</div>';
+    return;
+  }
+
+  list.innerHTML = visible.map(t => {
+    const priBadge = t.pri === 'high' ? '<span class="pri urgent">urgent</span>'
+                   : t.pri === 'low'  ? '<span class="pri low">low</span>'
+                   : '';
+    return `<div class="task ${t.done ? 'done-task' : ''}">
+      <div class="chk ${t.done ? 'checked' : ''}" onclick="toggle(${t.id})">
+        <svg viewBox="0 0 10 10" fill="none">
+          <path d="M2 5l2.5 2.5 4.5-4.5" stroke="#0e0e10" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <span class="task-text">${t.text}</span>
+      ${!t.done ? priBadge : ''}
+      <button class="del" onclick="del(${t.id})">
+        <svg viewBox="0 0 13 13" fill="none">
+          <path d="M2 2l9 9M11 2l-9 9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+      </button>
+    </div>`;
+  }).join('');
+}
+
+function initDate() {
+  const now = new Date();
+  document.getElementById('greeting').textContent = 'Today';
+  document.getElementById('datestr').textContent = now.toLocaleDateString('en-PK', {
+    weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+  });
+}
+
+initDate();
+load();
+</script>
+</body>
+</html>

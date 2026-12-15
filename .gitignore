@@ -1,0 +1,5 @@
+todo-widget/node_modules/
+todo-widget/dist/
+todo-widget/out/
+*.log
+.env
